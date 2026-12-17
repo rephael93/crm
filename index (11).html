@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raph Express</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raph Express">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+html,body{margin:0;height:100%;background:#1e3a8a}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f4f6fb}
+</style>
+</head>
+<body>
+<iframe id="app" title="Raph Express" allow="camera; clipboard-write"></iframe>
+<script>
+// Adresse de ton site Google (celle qui finit par /exec), sans rien après :
+const SITE = 'https://script.google.com/macros/s/AKfycbwv30lMs4sxTBw5bPywl48z_EWqXJVI3lTdVzYBXBQ-CrUgxvF5rKMYLfAtV7DeM5jrnw/exec';
+
+const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+const ok = t => /^[a-f0-9]{32}$/.test(t || '');
+const q = new URLSearchParams(location.search).get('t');
+if (ok(q)) put('rx-t', q);
+function load() {
+  const t = get('rx-t');
+  document.getElementById('app').src = SITE + '?w=1' + (ok(t) ? '&t=' + t : '');
+}
+addEventListener('message', e => {
+  if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+  const d = e.data || {};
+  if (ok(d.rxToken)) put('rx-t', d.rxToken);
+  if (d.rxLogout) { put('rx-t', ''); load(); }
+});
+load();
+</script>
+</body>
+</html>
